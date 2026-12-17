@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck, UserRound, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
-import { API_URL, api, errorMessage } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
+import { startGoogleOAuth } from "@/lib/oauth";
 import { roleHome, useAuth } from "@/lib/auth-context";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
@@ -124,7 +125,7 @@ export function LoginForm() {
       return;
     }
     setGoogleBusy(true);
-    window.location.href = `${API_URL}/api/auth/google`;
+    startGoogleOAuth();
   };
 
   return (

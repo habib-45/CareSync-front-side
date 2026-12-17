@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Spinner } from "@/components/ui/spinner";
-import { api, mediaUrl } from "@/lib/api";
+import { mediaUrl } from "@/lib/api";
 import { roleHome, useAuth } from "@/lib/auth-context";
 import { initials } from "@/lib/format";
 import type { DoctorProfile } from "@/lib/types";
@@ -89,7 +89,6 @@ function defaultKeyForRole(role: string): string {
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user, doctorProfile, logout } = useAuth();

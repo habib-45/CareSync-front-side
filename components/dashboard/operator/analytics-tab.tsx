@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  AlertCircle,
   BarChart3,
   CalendarClock,
   CheckCircle2,

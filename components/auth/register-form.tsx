@@ -15,7 +15,8 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { toast } from "sonner";
-import { API_URL, api, errorMessage } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
+import { startGoogleOAuth } from "@/lib/oauth";
 import { roleHome, useAuth } from "@/lib/auth-context";
 import { DEPARTMENTS } from "@/lib/constants";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -134,7 +135,7 @@ export function RegisterForm() {
       toast.error("Google sign-up is not configured on this server. Use the form instead.");
       return;
     }
-    window.location.href = `${API_URL}/api/auth/google`;
+    startGoogleOAuth();
   };
 
   return (
