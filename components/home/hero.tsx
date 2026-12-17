@@ -21,6 +21,8 @@ import { DEPARTMENTS } from "@/lib/constants";
 
 const QUICK_SEARCHES = ["Cardiology", "Migraine", "Child fever", "Skin allergy", "Knee pain"];
 
+// hero page
+
 export function Hero() {
   const router = useRouter();
   const [query, setQuery] = React.useState("");
