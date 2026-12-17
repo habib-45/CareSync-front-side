@@ -12,7 +12,6 @@ function safeFilePart(value: string): string {
 }
 
 const PINE: [number, number, number] = [15, 76, 69];
-const PINE_DARK: [number, number, number] = [11, 58, 53];
 const INK: [number, number, number] = [16, 42, 39];
 const MUTED: [number, number, number] = [93, 113, 108];
 const LINE: [number, number, number] = [224, 230, 223];

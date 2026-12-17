@@ -15,7 +15,6 @@ import {
   Lock,
   LogOut,
   Mail,
-  MapPin,
   RefreshCw,
   Save,
   ShieldAlert,
@@ -196,7 +195,7 @@ export function ProfileClient() {
   const removeAvatar = async () => {
     setRemovingAvatar(true);
     try {
-      const res = await api<UpdateMeResponse>("/api/users/me", {
+      await api<UpdateMeResponse>("/api/users/me", {
         method: "PUT",
         body: { avatar: "" },
       });

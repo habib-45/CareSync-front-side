@@ -28,10 +28,10 @@ import { toast } from "sonner";
 import { api, errorMessage, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { departmentName, HOSPITAL } from "@/lib/constants";
-import { formatDate, formatDateLong, formatMoney, formatTime, initials, relativeTime } from "@/lib/format";
+import { formatDate, formatMoney, formatTime, initials, relativeTime } from "@/lib/format";
 import { departmentMeta } from "@/components/department-meta";
 import { Button } from "@/components/ui/button";
-import { PageLoader, Skeleton } from "@/components/ui/spinner";
+import { PageLoader } from "@/components/ui/spinner";
 import type { Appointment, Doctor, Review, Slot } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +66,7 @@ function StarRow({ value, className }: { value: number; className?: string }) {
 
 export function DoctorDetail({ id }: { id: string }) {
   const router = useRouter();
-  const { user, loading: authLoading, updateUser, refresh } = useAuth();
+  const { user, loading: authLoading, updateUser } = useAuth();
 
   const [data, setData] = React.useState<DetailResponse | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -112,7 +112,7 @@ export function DoctorDetail({ id }: { id: string }) {
 
   const doctor = data?.doctor;
   const meta = departmentMeta(doctor?.department);
-  const slots = data?.slots ?? [];
+  const slots = React.useMemo(() => data?.slots ?? [], [data]);
   const dates = React.useMemo(() => Array.from(new Set(slots.map((s) => s.date))).sort(), [slots]);
   const slotsForDate = React.useMemo(
     () => slots.filter((s) => s.date === selectedDate),
