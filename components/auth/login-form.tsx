@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck, UserRound, Stethoscope } from "lucide-react";
+import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { api, errorMessage } from "@/lib/api";
 import { startGoogleOAuth } from "@/lib/oauth";
@@ -12,7 +12,6 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { PublicConfig } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 const OAUTH_ERRORS: Record<string, string> = {
   google_not_configured: "Google sign-in is not configured on the server yet. Please use email and password.",
@@ -23,33 +22,6 @@ const OAUTH_ERRORS: Record<string, string> = {
   google_unavailable: "Google sign-in is temporarily unavailable. Please try again shortly.",
   account_suspended: "This account is suspended. Please contact CareSync support.",
 };
-
-const DEMO_ACCOUNTS = [
-  {
-    role: "Patient",
-    email: "patient@caresync.com",
-    password: "Patient@123",
-    description: "Book, pay, view prescriptions & receipts",
-    icon: UserRound,
-    tint: "bg-primary/10 text-primary",
-  },
-  {
-    role: "Doctor / Operator",
-    email: "dr.arif@caresync.com",
-    password: "Doctor@123",
-    description: "Slots, patient queue & earnings analytics",
-    icon: Stethoscope,
-    tint: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
-  },
-  {
-    role: "Admin",
-    email: "admin@caresync.com",
-    password: "Admin@1234",
-    description: "Verification, users, payments & tickets",
-    icon: ShieldCheck,
-    tint: "bg-coral/12 text-coral",
-  },
-];
 
 function safeRedirect(value: string | null): string {
   if (!value) return "";
@@ -112,24 +84,6 @@ export function LoginForm() {
     }
   };
 
-  const attemptDemoLogin = async (demoEmail: string, demoPassword: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setFormError("");
-    setBusy(true);
-    try {
-      const result = await login(demoEmail, demoPassword);
-      toast.success(`Welcome back, ${result.user.name.split(" ")[0]}!`);
-      router.replace(redirect || roleHome(result.user.role));
-    } catch (err) {
-      const message = errorMessage(err);
-      setFormError(message);
-      toast.error(message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const googleLogin = () => {
     if (!oauthEnabled) {
       toast.error("Google sign-in is not configured on this server. Use email and password instead.");
@@ -144,32 +98,9 @@ export function LoginForm() {
       title="Welcome back to CareSync"
       subtitle="Sign in to manage appointments, prescriptions, payments — or your practice."
     >
-      <div className="space-y-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          Try a demo account
-        </p>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {DEMO_ACCOUNTS.map((demo) => (
-            <button
-              key={demo.email}
-              type="button"
-              disabled={busy}
-              onClick={() => attemptDemoLogin(demo.email, demo.password)}
-              className="group rounded-2xl border border-border bg-secondary/35 p-3 text-left transition hover:border-primary/35 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span className={cn("inline-grid size-8 place-items-center rounded-xl", demo.tint)}>
-                <demo.icon className="size-4" />
-              </span>
-              <p className="mt-2 text-[12.5px] font-bold leading-tight">{demo.role}</p>
-              <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground">{demo.description}</p>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="my-6 flex items-center gap-3">
+      <div className="mb-6 flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">or sign in with email</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Sign in with email</span>
         <span className="h-px flex-1 bg-border" />
       </div>
 

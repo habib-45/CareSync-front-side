@@ -24,7 +24,7 @@ Patients can find admin-verified specialists, book live in-person or online cons
 
 Registration on **https://caresync-fakh.vercel.app/register** creates real accounts in MongoDB Atlas immediately (password hashed with bcrypt); signing up as a Doctor also creates a pending specialist profile for admin verification. New users are redirected straight into their role dashboard and can sign in again later.
 
-> **Demo accounts are disabled on the live deployment.** Clicking a demo card or submitting any `@caresync.com` email returns a clear `403` error (`Demo accounts are disabled. Please register or sign in with your own email address.`). Sign up with your own email to use the app, or set `DEMO_ACCOUNTS_ENABLED=true` on the API to re-enable demos.
+> **Demo accounts are disabled on the live deployment.** The demo account cards are removed from the login page, and submitting any `@caresync.com` email returns a clear `403` error (`Demo accounts are disabled. Please register or sign in with your own email address.`). Sign up with your own email to use the app, or set `DEMO_ACCOUNTS_ENABLED=true` on the API to re-enable demos.
 
 For **local development** (`NODE_ENV=development`), seeded demo accounts are available:
 
