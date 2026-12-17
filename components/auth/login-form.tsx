@@ -112,11 +112,22 @@ export function LoginForm() {
     }
   };
 
-  const fillDemo = (demoEmail: string, demoPassword: string) => {
+  const attemptDemoLogin = async (demoEmail: string, demoPassword: string) => {
     setEmail(demoEmail);
     setPassword(demoPassword);
     setFormError("");
-    toast.info("Demo credentials filled — press Sign in to continue.");
+    setBusy(true);
+    try {
+      const result = await login(demoEmail, demoPassword);
+      toast.success(`Welcome back, ${result.user.name.split(" ")[0]}!`);
+      router.replace(redirect || roleHome(result.user.role));
+    } catch (err) {
+      const message = errorMessage(err);
+      setFormError(message);
+      toast.error(message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const googleLogin = () => {
@@ -142,8 +153,9 @@ export function LoginForm() {
             <button
               key={demo.email}
               type="button"
-              onClick={() => fillDemo(demo.email, demo.password)}
-              className="group rounded-2xl border border-border bg-secondary/35 p-3 text-left transition hover:border-primary/35 hover:bg-primary/5"
+              disabled={busy}
+              onClick={() => attemptDemoLogin(demo.email, demo.password)}
+              className="group rounded-2xl border border-border bg-secondary/35 p-3 text-left transition hover:border-primary/35 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span className={cn("inline-grid size-8 place-items-center rounded-xl", demo.tint)}>
                 <demo.icon className="size-4" />
