@@ -10,12 +10,13 @@ Patients can find admin-verified specialists, book live in-person or online cons
 
 ## Live deployment
 
-| Service | URL |
+| Service | Live URL |
 | --- | --- |
-| Frontend (this app) | https://caresync-health.vercel.app _(Vercel deploy target — see [Deployment](#deployment))_ |
-| Backend API | Set in `NEXT_PUBLIC_API_URL` (locally `http://localhost:5000`) |
+| Frontend (this app) | **https://caresync-fakh.vercel.app** |
+| Backend API (Express) | **https://caresync-api-xi.vercel.app** |
+| API health check | https://caresync-api-xi.vercel.app/api/health |
 
-> The app is Vercel-ready (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`). Deploy the sibling `server` project to Render/Railway with MongoDB Atlas and point `NEXT_PUBLIC_API_URL` at it.
+> The client is deployed on Vercel (`caresync-fakh`) with `NEXT_PUBLIC_API_URL=https://caresync-api-xi.vercel.app` and `NEXT_PUBLIC_SITE_URL=https://caresync-fakh.vercel.app`. The Express API runs as a Vercel Serverless Function backed by MongoDB Atlas (see [`../server/README.md`](../server/README.md)).
 
 ---
 
@@ -163,7 +164,7 @@ Open **http://localhost:3000**.
 | Variable | Description |
 | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Base URL of the Express API, no trailing slash (default `http://localhost:5000`) |
-| `NEXT_PUBLIC_SITE_URL` | Public URL of this client, used for canonical sitemap/robots URLs (default `http://localhost:3000`, production `https://caresync-health.vercel.app`) |
+| `NEXT_PUBLIC_SITE_URL` | Public URL of this client, used for canonical sitemap/robots URLs (default `http://localhost:3000`, production `https://caresync-fakh.vercel.app`) |
 
 `.env.local` is git-ignored; only `.env.example` is committed. Secrets for payments, OAuth, Gemini and ImgBB live on the server, never in the browser bundle.
 
@@ -202,21 +203,24 @@ The client sends the browser to `${API_URL}/api/auth/google`. After Google conse
 
 ---
 
-## Deployment (Vercel + Render + Atlas)
+## Deployment (Vercel + Vercel Serverless API + Atlas)
 
-### Backend first (Express + MongoDB Atlas)
-Follow `../server/README.md` → **Deployment**. You need:
-- MongoDB Atlas `MONGODB_URI`
-- An API host (Render/Railway) with `API_URL`, `CLIENT_URL=https://caresync-health.vercel.app`, `JWT_SECRET`
-- Seeded demo data (`npm run seed` against Atlas)
-- Optional: Google OAuth redirect URI `{API_URL}/api/auth/google/callback`, SSLCommerz sandbox keys, Gemini key, ImgBB key
+Both halves are deployed on Vercel and backed by MongoDB Atlas:
 
-### Frontend (Vercel)
-1. Import this repository in Vercel (framework preset: Next.js).
-2. Set environment variables:
-   - `NEXT_PUBLIC_API_URL=https://<your-api-host>`
-   - `NEXT_PUBLIC_SITE_URL=https://caresync-health.vercel.app`
-3. Deploy. The API's `EXTRA_ORIGINS`/`CLIENT_URL` must allow the Vercel domain.
+| Project | Vercel project | Live URL | Environment variables |
+| --- | --- | --- | --- |
+| Frontend | `caresync-fakh` | https://caresync-fakh.vercel.app | `NEXT_PUBLIC_API_URL=https://caresync-api-xi.vercel.app`, `NEXT_PUBLIC_SITE_URL=https://caresync-fakh.vercel.app` |
+| API | `caresync-api` | https://caresync-api-xi.vercel.app | `MONGODB_URI` (Atlas), `JWT_SECRET`, `API_URL`, `CLIENT_URL`, `EXTRA_ORIGINS`, `PAYMENT_MODE=demo`, `NODE_ENV=production` |
+
+The API runs through `../server/api/index.js` + `../server/vercel.json`. MongoDB Atlas (`cluster0.4c6ozeq.mongodb.net`, database `caresync_hospital`) is seeded with the demo hospital dataset. Re-deploy the client with `vercel deploy --prod --project caresync-fakh` and the API with `vercel deploy --prod --project caresync-api`.
+
+### Optional integrations
+- **Google OAuth:** add `https://caresync-api-xi.vercel.app/api/auth/google/callback` as an authorised redirect URI in Google Cloud Console and set `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` on the API project.
+- **SSLCommerz:** set `PAYMENT_MODE=sslcommerz` plus sandbox store credentials on the API project; callback URLs derive from `API_URL`.
+- **Gemini:** set `GEMINI_API_KEY` on the API project; the rule-based triage fallback stays active otherwise.
+- **ImgBB:** set `IMGBB_API_KEY` on the API project for CDN avatars.
+
+See [`../server/README.md`](../server/README.md) for the full backend deployment guide, environment table and production smoke-test command.
 
 ---
 
