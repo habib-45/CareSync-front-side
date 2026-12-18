@@ -98,5 +98,7 @@ export function errorMessage(error: unknown): string {
 export function mediaUrl(value?: string | null): string {
   if (!value) return "";
   if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  // Bundled specialist portraits live in this app's public/ folder, so keep them on the client origin.
+  if (value.startsWith("/images/") || value.startsWith("images/")) return `/${value.replace(/^\/?/, "")}`;
   return `${API_URL}${value.startsWith("/") ? value : `/${value}`}`;
 }
